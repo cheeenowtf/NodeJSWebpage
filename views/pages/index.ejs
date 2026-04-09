@@ -1,0 +1,99 @@
+<section class="relative pt-32 pb-20 lg:pt-48 lg:pb-40 overflow-hidden bg-[#111827]">
+    <!-- Ambient glow for brand feel - Updated to Gold -->
+    <div class="absolute top-0 right-0 w-1/2 h-1/2 bg-amber-500/5 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/2"></div>
+    
+    <div class="container mx-auto px-6 relative z-10">
+        <div class="max-w-3xl mb-12">
+            <!-- Ampongan Connection Badge - Updated to Gold/Amber -->
+            <div class="inline-flex items-center space-x-2 bg-amber-500/10 border border-amber-500/20 px-4 py-2 rounded-full mb-6">
+                <span class="flex h-2 w-2 rounded-full bg-amber-500 animate-pulse"></span>
+                <span class="text-xs font-bold text-amber-200 uppercase tracking-widest">Official Partner of Ampongan Lines</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-6">
+                Travel comfortably, <br />
+                <span class="text-amber-500 font-black">Reach your destination.</span>
+            </h1>
+            <p class="text-lg text-slate-400 mb-8 max-w-xl">
+                Book your next Bicol trip in seconds. Premium Ampongan Lines buses powered by TransitEye.
+            </p>
+        </div>
+
+        <!-- Booking Widget - Refined with Gold borders and accents -->
+        <div class="bg-white rounded-3xl shadow-2xl p-6 lg:p-8 max-w-5xl border border-slate-100">
+            <form action="/book/confirm" method="POST" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Route Selection</label>
+                    <select name="route" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-all" required>
+                        <option value="" disabled selected>Choose Destination</option>
+                        <% routes.forEach(r => { %>
+                            <option value="<%= r.from %> to <%= r.to %>"><%= r.from %> → <%= r.to %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Passengers</label>
+                    <input type="number" name="passengers" min="1" max="10" value="1" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Travel Date</label>
+                    <input type="date" name="date" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500" required>
+                </div>
+                <div class="flex items-end">
+                    <button type="submit" class="w-full bg-amber-600 text-white font-black py-3.5 rounded-xl hover:bg-amber-700 transition-all shadow-lg shadow-amber-100 uppercase tracking-tighter">
+                        Continue
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-slate-50">
+    <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+            <div>
+                <h2 class="text-3xl font-bold text-slate-900">Bicol Express & Vice-Versa</h2>
+                <p class="text-slate-500 mt-1">Direct daily routes between Bicol and major Luzon hubs</p>
+            </div>
+            <div class="flex gap-2">
+                <span class="px-3 py-1 bg-amber-100 text-amber-700 text-[10px] font-bold rounded-full uppercase">Ampongan Premium</span>
+                <span class="px-3 py-1 bg-slate-200 text-slate-600 text-[10px] font-bold rounded-full uppercase">Sleeper Options Available</span>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <% routes.forEach(route => { %>
+                <div class="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-xl hover:border-amber-500/30 transition-all">
+                    <div class="flex justify-between mb-6">
+                        <span class="bg-amber-50 text-amber-700 font-bold px-3 py-1 rounded-lg text-sm">₱<%= route.price %></span>
+                        <div class="flex items-center">
+                            <i class="fas fa-star text-amber-500 mr-1 text-xs"></i>
+                            <span class="text-slate-900 font-bold text-sm"><%= route.rating %></span>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <span class="text-[10px] font-black <%= route.type === 'Outbound' ? 'text-amber-600' : 'text-slate-400' %> uppercase tracking-widest">
+                                <%= route.type %>
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 group-hover:text-amber-600 transition-colors flex items-center gap-2">
+                            <%= route.from %> 
+                            <i class="fas fa-arrow-right text-[10px] text-slate-300"></i>
+                            <%= route.to %>
+                        </h3>
+                    </div>
+                    <div class="flex items-center justify-between mt-4 pt-4 border-t border-slate-50">
+                        <p class="text-slate-400 text-xs flex items-center">
+                            <i class="far fa-clock mr-2 text-amber-500"></i> Est. <%= route.time %>
+                        </p>
+                        <button class="text-amber-600 text-xs font-bold group-hover:underline">
+                            Details
+                        </button>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+</section>

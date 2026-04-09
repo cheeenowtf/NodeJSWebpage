@@ -1,0 +1,68 @@
+<section class="pt-32 pb-20 min-h-screen">
+    <div class="container mx-auto px-6">
+        <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl p-10">
+            <h1 class="text-3xl font-bold text-slate-900 mb-4">Booking Receipt</h1>
+            <p class="text-slate-600 mb-8">Thank you for booking with TransitEye. Below are your booking details.</p>
+
+            <div class="bg-slate-50 rounded-2xl p-6 mb-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-slate-600">
+                    <div>
+                        <p class="font-semibold text-slate-700">Booking ID</p>
+                        <p><%= booking.id %></p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-slate-700">Status</p>
+                        <p><%= booking.status %></p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-slate-700">Name</p>
+                        <p><%= booking.passenger %></p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-slate-700">Contact</p>
+                        <p><%= booking.contact %></p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-slate-700">Route</p>
+                        <p><%= booking.route %></p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-slate-700">Travel date</p>
+                        <p><%= booking.date %></p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-slate-700">Passengers</p>
+                        <p><%= booking.passengers %></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <a href="/" class="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-slate-700 bg-slate-100 rounded-full hover:bg-slate-200 transition">
+                    <i class="fas fa-arrow-left"></i> New booking
+                </a>
+
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
+                    <button type="button" onclick="window.print()" class="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-slate-700 bg-slate-100 rounded-full hover:bg-slate-200 transition">
+                        <i class="fas fa-print"></i> Print receipt
+                    </button>
+
+                    <a href="/support" class="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-rose-700 bg-rose-50 rounded-full hover:bg-rose-100 transition">
+                        <i class="fas fa-headset"></i> Request refund
+                    </a>
+                </div>
+
+                <% if (booking.refundRequested) { %>
+                    <div class="space-y-2">
+                        <span class="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-amber-700 bg-amber-50 rounded-full">
+                            <i class="fas fa-hourglass-half"></i> Refund requested
+                        </span>
+                        <% if (booking.refundReason) { %>
+                            <p class="text-sm text-slate-500">Reason: <span class="font-medium text-slate-700"><%= booking.refundReason %></span></p>
+                        <% } %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</section>

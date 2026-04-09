@@ -1,0 +1,198 @@
+<section class="pt-32 pb-20 min-h-screen">
+    <div class="container mx-auto px-6">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-3xl font-bold text-slate-900">Booking Management</h2>
+        </div>
+
+        <!-- Metrics Dashboard -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <p class="text-slate-500 text-sm font-bold uppercase tracking-wider mb-2">Total Bookings</p>
+                <p class="text-4xl font-extrabold text-blue-600"><%= metrics.total %></p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <p class="text-slate-500 text-sm font-bold uppercase tracking-wider mb-2">Confirmed</p>
+                <p class="text-4xl font-extrabold text-green-500"><%= metrics.confirmed %></p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <p class="text-slate-500 text-sm font-bold uppercase tracking-wider mb-2">Pending</p>
+                <p class="text-4xl font-extrabold text-amber-500"><%= metrics.pending %></p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <p class="text-slate-500 text-sm font-bold uppercase tracking-wider mb-2">Refund Requests</p>
+                <p class="text-4xl font-extrabold text-rose-500"><%= metrics.refundRequests %></p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <p class="text-slate-500 text-sm font-bold uppercase tracking-wider mb-2">Refunded</p>
+                <p class="text-4xl font-extrabold text-indigo-600"><%= metrics.refunded %></p>
+            </div>
+        </div>
+
+        <!-- Analytics Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-slate-900">Monthly Bookings</h3>
+                    <span class="text-xs text-slate-500">Current year</span>
+                </div>
+                <canvas id="monthlyChart" width="400" height="240"></canvas>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-slate-900">Annual Bookings</h3>
+                    <span class="text-xs text-slate-500">Last 3 years</span>
+                </div>
+                <canvas id="annualChart" width="400" height="240"></canvas>
+            </div>
+        </div>
+
+        <!-- Track Booking Panel -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-8">
+            <h3 class="text-lg font-semibold text-slate-900 mb-3">Search bookings</h3>
+            <p class="text-sm text-slate-500 mb-4">Use Booking ID, passenger name, contact, or route to quickly locate a record.</p>
+            <div class="flex flex-col md:flex-row md:items-center gap-3">
+                <input id="bookingSearch" type="text" placeholder="Search by ID, name, contact, or route" class="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand" />
+                <button id="resetSearch" class="px-6 py-3 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Reset</button>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <table class="w-full text-left border-collapse" id="bookingTable">
+                <thead class="bg-slate-50 border-b border-slate-100">
+                    <tr>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Booking ID</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Passenger</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Contact</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Passengers</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Route</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Travel Date</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Status</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Refund</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% bookings.forEach(booking => { %>
+                    <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-4 font-mono text-sm font-bold text-blue-600"><%= booking.id %></td>
+                        <td class="px-6 py-4 text-slate-700 font-medium"><%= booking.passenger %></td>
+                        <td class="px-6 py-4 text-slate-600"><%= booking.contact || '-' %></td>
+                        <td class="px-6 py-4 text-slate-600"><%= booking.passengers || 1 %></td>
+                        <td class="px-6 py-4 text-slate-600"><%= booking.route %></td>
+                        <td class="px-6 py-4 text-slate-600"><%= booking.date %></td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold <%= booking.status === 'Confirmed' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700' %>">
+                                <%= booking.status %>
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <% if (booking.refundRequested) { %>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700" title="<%= booking.refundReason || '' %>"><%= booking.refundStatus || 'Pending' %></span>
+                                <% if (booking.refundReason) { %>
+                                    <p class="text-[10px] text-slate-400 mt-1 max-w-[200px] truncate" title="<%= booking.refundReason %>"><%= booking.refundReason %></p>
+                                <% } %>
+                            <% } else { %>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">—</span>
+                            <% } %>
+                        </td>
+                        <td class="px-6 py-4 space-y-2">
+                            <form method="POST" action="/admin/bookings/<%= booking.id %>/delete" class="inline">
+                                <button type="submit" class="px-3 py-1 text-xs font-semibold text-red-600 bg-red-50 rounded-full hover:bg-red-100 transition">
+                                    Delete
+                                </button>
+                            </form>
+
+                            <% if (booking.refundRequested && booking.refundStatus !== 'Refunded') { %>
+                                <form method="POST" action="/admin/bookings/<%= booking.id %>/refund" class="inline">
+                                    <button type="submit" class="px-3 py-1 text-xs font-semibold text-emerald-600 bg-emerald-50 rounded-full hover:bg-emerald-100 transition">
+                                        Approve Refund
+                                    </button>
+                                </form>
+                            <% } %>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const monthlyCtx = document.getElementById('monthlyChart');
+        const annualCtx = document.getElementById('annualChart');
+
+        if (monthlyCtx) {
+            new Chart(monthlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: <%- JSON.stringify(metrics.monthlyLabels || []) %>,
+                    datasets: [{
+                        label: 'Bookings',
+                        data: <%- JSON.stringify(metrics.monthlyCounts || []) %>,
+                        backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        if (annualCtx) {
+            new Chart(annualCtx, {
+                type: 'line',
+                data: {
+                    labels: <%- JSON.stringify(metrics.annualLabels || []) %>,
+                    datasets: [{
+                        label: 'Bookings',
+                        data: <%- JSON.stringify(metrics.annualCounts || []) %>,
+                        backgroundColor: 'rgba(59, 130, 246, 0.3)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
+                    }
+                }
+            });
+        }
+
+        // Booking tracking search/filter
+        const bookingSearch = document.getElementById('bookingSearch');
+        const bookingTable = document.getElementById('bookingTable');
+        const resetSearch = document.getElementById('resetSearch');
+
+        if (bookingSearch && bookingTable && resetSearch) {
+            const rows = Array.from(bookingTable.querySelectorAll('tbody tr'));
+
+            const filterRows = () => {
+                const query = bookingSearch.value.trim().toLowerCase();
+                rows.forEach(row => {
+                    const rowText = row.textContent.toLowerCase();
+                    row.style.display = rowText.includes(query) ? '' : 'none';
+                });
+            };
+
+            bookingSearch.addEventListener('input', filterRows);
+            resetSearch.addEventListener('click', () => {
+                bookingSearch.value = '';
+                filterRows();
+            });
+        }
+    });
+</script>
